@@ -30,12 +30,12 @@ supported_shells='bash dash yash ksh zsh'
 # screencast splitted command and options
 if [ "$AUDIOIN" = 'none' ]
 then
-    tests_per_group='6'
-    effects='--fade=both'
+	tests_per_group='6'
+	effects='--fade=both'
 else
-    audio_encoder='--audio-encoder=vorbis'
-    audio_encoder_live='--audio-encoder=mp3lame'
-    effects='--fade=both --volume-factor=1.5'
+	audio_encoder='--audio-encoder=vorbis'
+	audio_encoder_live='--audio-encoder=mp3lame'
+	effects='--fade=both --volume-factor=1.5'
 fi
 [ -n "$AUDIOIN"    ] && audio_input="--audio-input=${AUDIOIN}"
 [ -n "$USEDISPLAY" ] && display="$USEDISPLAY"
@@ -60,295 +60,295 @@ wcam="--webcam --webcam-input=${WEBCAM}"
 
 # execute cleanup routines after program termination
 cleanup() {
-    # restore original shell (shebang) in screencast script file
-    [ -n "$USESHELL" ] && ./tools/chshell "$original_shell" >/dev/null 2>&1
-    
-    # delete duplicated live streaming videos
-    for shell in $test_shells
-    do
-        [ "$shell" = 'sh' ] && [ -h "$shell" ] && shell="$pointed_shell" && last_shell="$pointed_shell"
-        
-        rm -f "$(printf '%s' "$out_live_save_soft_noeffects"   | sed "s|/${last_shell}|/${shell}-url|")"
-        rm -f "$(printf '%s' "$out_live_save_soft_wmark"       | sed "s|/${last_shell}|/${shell}-url|")"
-        rm -f "$(printf '%s' "$out_live_save_soft_wcam"        | sed "s|/${last_shell}|/${shell}-url|")"
-        rm -f "$(printf '%s' "$out_live_save_soft_wcam_wmark"  | sed "s|/${last_shell}|/${shell}-url|")"
-        rm -f "$(printf '%s' "$out_live_save_vaapi_noeffects"  | sed "s|/${last_shell}|/${shell}-url|")"
-        rm -f "$(printf '%s' "$out_live_save_vaapi_wmark"      | sed "s|/${last_shell}|/${shell}-url|")"
-        rm -f "$(printf '%s' "$out_live_save_vaapi_wcam"       | sed "s|/${last_shell}|/${shell}-url|")"
-        rm -f "$(printf '%s' "$out_live_save_vaapi_wcam_wmark" | sed "s|/${last_shell}|/${shell}-url|")"
-    done
+	# restore original shell (shebang) in screencast script file
+	[ -n "$USESHELL" ] && ./tools/chshell "$original_shell" >/dev/null 2>&1
+	
+	# delete duplicated live streaming videos
+	for shell in $test_shells
+	do
+		[ "$shell" = 'sh' ] && [ -h "$shell" ] && shell="$pointed_shell" && last_shell="$pointed_shell"
+		
+		rm -f "$(printf '%s' "$out_live_save_soft_noeffects"   | sed "s|/${last_shell}|/${shell}-url|")"
+		rm -f "$(printf '%s' "$out_live_save_soft_wmark"       | sed "s|/${last_shell}|/${shell}-url|")"
+		rm -f "$(printf '%s' "$out_live_save_soft_wcam"        | sed "s|/${last_shell}|/${shell}-url|")"
+		rm -f "$(printf '%s' "$out_live_save_soft_wcam_wmark"  | sed "s|/${last_shell}|/${shell}-url|")"
+		rm -f "$(printf '%s' "$out_live_save_vaapi_noeffects"  | sed "s|/${last_shell}|/${shell}-url|")"
+		rm -f "$(printf '%s' "$out_live_save_vaapi_wmark"      | sed "s|/${last_shell}|/${shell}-url|")"
+		rm -f "$(printf '%s' "$out_live_save_vaapi_wcam"       | sed "s|/${last_shell}|/${shell}-url|")"
+		rm -f "$(printf '%s' "$out_live_save_vaapi_wcam_wmark" | sed "s|/${last_shell}|/${shell}-url|")"
+	done
 }
 
 # check if needed programs are installed
 check_requirements() {
-    # some optional dependencies must be installed for making the tests
-    for requirement in ffmpeg xdpyinfo ffprobe convert magick
-    do
-        if ! command -v "$requirement" >/dev/null 2>&1
-        then
-            if [ "$requirement"  = 'magick' ]
-            then
-                # in this case IM6 was found because 'convert' goes first
-                magick() {
-                    convert "$@"
-                }
-                continue
-            else
-                [ "$requirement"  = 'convert' ] && requirement='ImageMagick'
-                
-                printf '%s\n' "error: '${requirement}' is needed for tests but was not found" >&2
-                exit 1
-            fi
-        fi
-    done
+	# some optional dependencies must be installed for making the tests
+	for requirement in ffmpeg xdpyinfo ffprobe convert magick
+	do
+		if ! command -v "$requirement" >/dev/null 2>&1
+		then
+			if [ "$requirement"  = 'magick' ]
+			then
+				# in this case IM6 was found because 'convert' goes first
+				magick() {
+					convert "$@"
+				}
+				continue
+			else
+				[ "$requirement"  = 'convert' ] && requirement='ImageMagick'
+				
+				printf '%s\n' "error: '${requirement}' is needed for tests but was not found" >&2
+				exit 1
+			fi
+		fi
+	done
 }
 
 # set_tests function: set tests command line, including output filenames
 set_tests() {
-    ####################
-    # output filenames #
-    ####################
-    
-    # software-based video encoder, two steps process, no live streaming, no webcam (always executed)
-    out_offline_2st_soft_noeffects="${outdir}/${shell}-offline-twosteps-software-noeffects.mkv"
-    out_offline_2st_soft_effects="${outdir}/${shell}-offline-twosteps-software-fade-vol.mkv"
-    out_offline_2st_soft_wmark="${outdir}/${shell}-offline-twosteps-software-watermark.mkv"
-    out_offline_2st_soft_wmark_effects="${outdir}/${shell}-offline-twosteps-software-watermark-fade-vol.mkv"
-    
-    # software-based video encoder, one step process, no live streaming, no webcam (always executed)
-    out_offline_1st_soft_noeffects="${outdir}/${shell}-offline-onestep-software-noeffects.mkv"
-    out_offline_1st_soft_wmark="${outdir}/${shell}-offline-onestep-software-watermark.mkv"
-    
-    if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
-    then
-        # software-based video encoder, live streaming without saving, no webcam
-        out_live_nosave_soft_noeffects="${outdir}/${shell}-live-nosave-software-noeffects.flv"
-        out_live_nosave_soft_wmark="${outdir}/${shell}-live-nosave-software-watermark.flv"
-        
-        # software-based video encoder, live streaming with saving, no webcam
-        out_live_save_soft_noeffects="${outdir}/${shell}-live-save-software-noeffects.flv"
-        out_live_save_soft_wmark="${outdir}/${shell}-live-save-software-watermark.flv"
-    fi
-    
-    # software-based video encoder, with webcam (executed only if webcam is enabled)
-    if [ "$use_webcam" = 'true' ]
-    then
-        # two steps process, no live streaming (always executed with webcam)
-        out_offline_2st_soft_wcam="${outdir}/${shell}-offline-twosteps-software-webcam.mkv"
-        out_offline_2st_soft_wcam_effects="${outdir}/${shell}-offline-twosteps-software-webcam-fade-vol.mkv"
-        out_offline_2st_soft_wcam_wmark="${outdir}/${shell}-offline-twosteps-software-webcam-watermark.mkv"
-        out_offline_2st_soft_wcam_wmark_effects="${outdir}/${shell}-offline-twosteps-software-webcam-watermark-fade-vol.mkv"
-        
-        # one step process, no live streaming (always executed with webcam)
-        out_offline_1st_soft_wcam="${outdir}/${shell}-offline-onestep-software-webcam.mkv"
-        out_offline_1st_soft_wcam_wmark="${outdir}/${shell}-offline-onestep-software-webcam-watermark.mkv"
-        
-        if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
-        then
-            # live streaming without saving
-            out_live_nosave_soft_wcam="${outdir}/${shell}-live-nosave-software-webcam.flv"
-            out_live_nosave_soft_wcam_wmark="${outdir}/${shell}-live-nosave-software-webcam-watermark.flv"
-            
-            # live streaming with saving
-            out_live_save_soft_wcam="${outdir}/${shell}-live-save-software-webcam-noeffects.flv"
-            out_live_save_soft_wcam_wmark="${outdir}/${shell}-live-save-software-webcam-watermark.flv"
-        fi
-    fi
-    
-    # VAAPI video encoder (executed only if VAAPI is enabled)
-    if [ "$use_vaapi" = 'true' ]
-    then
-        # VAAPI video encoder, two steps process, no live streaming, no webcam (always executed in VAAPI)
-        out_offline_2st_vaapi_noeffects="${outdir}/${shell}-offline-twosteps-vaapi-noeffects.mkv"
-        out_offline_2st_vaapi_effects="${outdir}/${shell}-offline-twosteps-vaapi-fade-vol.mkv"
-        out_offline_2st_vaapi_wmark="${outdir}/${shell}-offline-twosteps-vaapi-watermark.mkv"
-        out_offline_2st_vaapi_wmark_effects="${outdir}/${shell}-offline-twosteps-vaapi-watermark-fade-vol.mkv"
-        
-        # VAAPI video encoder, one step process, no live streaming, no webcam (always executed in VAAPI)
-        out_offline_1st_vaapi_noeffects="${outdir}/${shell}-offline-onestep-vaapi-noeffects.mkv"
-        out_offline_1st_vaapi_wmark="${outdir}/${shell}-offline-onestep-vaapi-watermark.mkv"
-        
-        if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
-        then
-            # VAAPI video encoder, live streaming without saving, no webcam
-            out_live_nosave_vaapi_noeffects="${outdir}/${shell}-live-nosave-vaapi-noeffects.flv"
-            out_live_nosave_vaapi_wmark="${outdir}/${shell}-live-nosave-vaapi-watermark.flv"
-            
-            # VAAPI video encoder, live streaming with saving, no webcam
-            out_live_save_vaapi_noeffects="${outdir}/${shell}-live-save-vaapi-noeffects.flv"
-            out_live_save_vaapi_wmark="${outdir}/${shell}-live-save-vaapi-watermark.flv"
-        fi
-        
-        # VAAPI video encoder, with webcam (executed only if webcam is enabled)
-        if [ "$use_webcam" = 'true' ]
-        then
-            # two steps process, no live streaming
-            out_offline_2st_vaapi_wcam="${outdir}/${shell}-offline-twosteps-vaapi-webcam.mkv"
-            out_offline_2st_vaapi_wcam_effects="${outdir}/${shell}-offline-twosteps-vaapi-webcam-fade-vol.mkv"
-            out_offline_2st_vaapi_wcam_wmark="${outdir}/${shell}-offline-twosteps-vaapi-webcam-watermark.mkv"
-            out_offline_2st_vaapi_wcam_wmark_effects="${outdir}/${shell}-offline-twosteps-vaapi-webcam-watermark-fade-vol.mkv"
-            
-            # one step process, no live streaming
-            out_offline_1st_vaapi_wcam="${outdir}/${shell}-offline-onestep-vaapi-webcam.mkv"
-            out_offline_1st_vaapi_wcam_wmark="${outdir}/${shell}-offline-onestep-vaapi-webcam-watermark.mkv"
-            
-            if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
-            then
-                # live streaming without saving
-                out_live_nosave_vaapi_wcam="${outdir}/${shell}-live-nosave-vaapi-webcam.flv"
-                out_live_nosave_vaapi_wcam_wmark="${outdir}/${shell}-live-nosave-vaapi-webcam-watermark.flv"
-                
-                # live streaming with saving
-                out_live_save_vaapi_wcam="${outdir}/${shell}-live-save-vaapi-webcam-noeffects.flv"
-                out_live_save_vaapi_wcam_wmark="${outdir}/${shell}-live-save-vaapi-webcam-watermark.flv"
-            fi
-        fi
-    fi
-    
-    ################################
-    # screencast complete commands #
-    ################################
-    
-    # software-based video encoder, two steps process, no live streaming, no webcam (always executed)
-    test01="${common_cmd_soft} ${out_offline_2st_soft_noeffects}"
-    test02="${common_cmd_soft} ${effects} ${out_offline_2st_soft_effects}"
-    test03="${common_cmd_soft} ${wmark} ${out_offline_2st_soft_wmark}"
-    test04="${common_cmd_soft} ${wmark} ${effects} ${out_offline_2st_soft_wmark_effects}"
-    
-    # software-based video encoder, one step process, no live streaming, no webcam (always executed)
-    test05="${common_cmd_soft} ${one_step} ${out_offline_1st_soft_noeffects}"
-    test06="${common_cmd_soft} ${one_step} ${wmark} ${out_offline_1st_soft_wmark}"
-    
-    if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
-    then
-        # software-based video encoder, live streaming without saving, no webcam
-        test07="${common_cmd_live} ${live}$(printf '%s' "$out_live_nosave_soft_noeffects" | sed "s|/${shell}|/${shell}-url|")"
-        test08="${common_cmd_live} ${live}$(printf '%s' "$out_live_nosave_soft_wmark"     | sed "s|/${shell}|/${shell}-url|") ${wmark}"
-        
-        # software-based video encoder, live streaming with saving, no webcam
-        test09="${common_cmd_live} ${live}$(printf '%s' "$out_live_save_soft_noeffects" | sed "s|/${shell}|/${shell}-url|") ${keep} ${out_live_save_soft_noeffects}"
-        test10="${common_cmd_live} ${live}$(printf '%s' "$out_live_save_soft_wmark"     | sed "s|/${shell}|/${shell}-url|") ${wmark} ${keep} ${out_live_save_soft_wmark}"
-    fi
-    
-    # software-based video encoder, with webcam (executed only if webcam is enabled)
-    if [ "$use_webcam" = 'true' ]
-    then
-        # two steps process, no live streaming (always executed with webcam)
-        test11="${common_cmd_soft} ${wcam} ${out_offline_2st_soft_wcam}"
-        test12="${common_cmd_soft} ${wcam} ${effects} ${out_offline_2st_soft_wcam_effects}"
-        test13="${common_cmd_soft} ${wcam} ${wmark} ${out_offline_2st_soft_wcam_wmark}"
-        test14="${common_cmd_soft} ${wcam} ${wmark} ${effects} ${out_offline_2st_soft_wcam_wmark_effects}"
-        
-        # one step process, no live streaming (always executed with webcam)
-        test15="${common_cmd_soft} ${wcam} ${one_step} ${out_offline_1st_soft_wcam}"
-        test16="${common_cmd_soft} ${wcam} ${one_step} ${wmark} ${out_offline_1st_soft_wcam_wmark}"
-        
-        if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
-        then
-            # live streaming without saving
-            test17="${common_cmd_live} ${wcam} ${live}$(printf '%s' "$out_live_nosave_soft_wcam"       | sed "s|/${shell}|/${shell}-url|")"
-            test18="${common_cmd_live} ${wcam} ${live}$(printf '%s' "$out_live_nosave_soft_wcam_wmark" | sed "s|/${shell}|/${shell}-url|") ${wmark}"
-            
-            # live streaming with saving
-            test19="${common_cmd_live} ${wcam} ${live}$(printf '%s' "$out_live_save_soft_wcam"       | sed "s|/${shell}|/${shell}-url|") ${keep} ${out_live_save_soft_wcam}"
-            test20="${common_cmd_live} ${wcam} ${live}$(printf '%s' "$out_live_save_soft_wcam_wmark" | sed "s|/${shell}|/${shell}-url|") ${wmark} ${keep} ${out_live_save_soft_wcam_wmark}"
-        fi
-    fi
-    
-    # VAAPI video encoder (executed only if vaapi is enabled)
-    if [ "$use_vaapi" = 'true' ]
-    then
-        # VAAPI video encoder, two steps process, no live streaming, no webcam (always executed in VAAPI)
-        test21="${common_cmd_vaapi} ${out_offline_2st_vaapi_noeffects}"
-        test22="${common_cmd_vaapi} ${effects} ${out_offline_2st_vaapi_effects}"
-        test23="${common_cmd_vaapi} ${wmark} ${out_offline_2st_vaapi_wmark}"
-        test24="${common_cmd_vaapi} ${wmark} ${effects} ${out_offline_2st_vaapi_wmark_effects}"
-        
-        # VAAPI video encoder, one step process, no live streaming, no webcam (always executed in VAAPI)
-        test25="${common_cmd_vaapi} ${one_step} ${out_offline_1st_vaapi_noeffects}"
-        test26="${common_cmd_vaapi} ${one_step} ${wmark} ${out_offline_1st_vaapi_wmark}"
-        
-        if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
-        then
-            # VAAPI video encoder, live streaming without saving, no webcam
-            test27="${common_cmd_vaapi_live} ${live}$(printf '%s' "$out_live_nosave_vaapi_noeffects" | sed "s|/${shell}|/${shell}-url|")"
-            test28="${common_cmd_vaapi_live} ${live}$(printf '%s' "$out_live_nosave_vaapi_wmark"     | sed "s|/${shell}|/${shell}-url|") ${wmark}"
-            
-            # VAAPI video encoder, live streaming with saving, no webcam
-            test29="${common_cmd_vaapi_live} ${live}$(printf '%s' "$out_live_save_vaapi_noeffects" | sed "s|/${shell}|/${shell}-url|") ${keep} ${out_live_save_vaapi_noeffects}"
-            test30="${common_cmd_vaapi_live} ${live}$(printf '%s' "$out_live_save_vaapi_wmark"     | sed "s|/${shell}|/${shell}-url|") ${wmark} ${keep} ${out_live_save_vaapi_wmark}"
-        fi
-        
-        # VAAPI video encoder, with webcam (executed only if webcam is enabled)
-        if [ "$use_webcam" = 'true' ]
-        then
-            # two steps process, no live streaming
-            test31="${common_cmd_vaapi} ${wcam} ${out_offline_2st_vaapi_wcam}"
-            test32="${common_cmd_vaapi} ${wcam} ${effects} ${out_offline_2st_vaapi_wcam_effects}"
-            test33="${common_cmd_vaapi} ${wcam} ${wmark} ${out_offline_2st_vaapi_wcam_wmark}"
-            test34="${common_cmd_vaapi} ${wcam} ${wmark} ${effects} ${out_offline_2st_vaapi_wcam_wmark_effects}"
-            
-            # one step process, no live streaming
-            test35="${common_cmd_vaapi} ${wcam} ${one_step} ${out_offline_1st_vaapi_wcam}"
-            test36="${common_cmd_vaapi} ${wcam} ${one_step} ${wmark} ${out_offline_1st_vaapi_wcam_wmark}"
-            
-            if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
-            then
-                # live streaming without saving
-                test37="${common_cmd_vaapi_live} ${wcam} ${live}$(printf '%s' "$out_live_nosave_vaapi_wcam "      | sed "s|/${shell}|/${shell}-url|")"
-                test38="${common_cmd_vaapi_live} ${wcam} ${live}$(printf '%s' "$out_live_nosave_vaapi_wcam_wmark" | sed "s|/${shell}|/${shell}-url|") ${wmark}"
-                
-                # live streaming with saving
-                test39="${common_cmd_vaapi_live} ${wcam} ${live}$(printf '%s' "$out_live_save_vaapi_wcam"       | sed "s|/${shell}|/${shell}-url|") ${keep} ${out_live_save_vaapi_wcam}"
-                test40="${common_cmd_vaapi_live} ${wcam} ${live}$(printf '%s' "$out_live_save_vaapi_wcam_wmark" | sed "s|/${shell}|/${shell}-url|") ${wmark} ${keep} ${out_live_save_vaapi_wcam_wmark}"
-            fi
-        fi
-    fi
+	####################
+	# output filenames #
+	####################
+	
+	# software-based video encoder, two steps process, no live streaming, no webcam (always executed)
+	out_offline_2st_soft_noeffects="${outdir}/${shell}-offline-twosteps-software-noeffects.mkv"
+	out_offline_2st_soft_effects="${outdir}/${shell}-offline-twosteps-software-fade-vol.mkv"
+	out_offline_2st_soft_wmark="${outdir}/${shell}-offline-twosteps-software-watermark.mkv"
+	out_offline_2st_soft_wmark_effects="${outdir}/${shell}-offline-twosteps-software-watermark-fade-vol.mkv"
+	
+	# software-based video encoder, one step process, no live streaming, no webcam (always executed)
+	out_offline_1st_soft_noeffects="${outdir}/${shell}-offline-onestep-software-noeffects.mkv"
+	out_offline_1st_soft_wmark="${outdir}/${shell}-offline-onestep-software-watermark.mkv"
+	
+	if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
+	then
+		# software-based video encoder, live streaming without saving, no webcam
+		out_live_nosave_soft_noeffects="${outdir}/${shell}-live-nosave-software-noeffects.flv"
+		out_live_nosave_soft_wmark="${outdir}/${shell}-live-nosave-software-watermark.flv"
+		
+		# software-based video encoder, live streaming with saving, no webcam
+		out_live_save_soft_noeffects="${outdir}/${shell}-live-save-software-noeffects.flv"
+		out_live_save_soft_wmark="${outdir}/${shell}-live-save-software-watermark.flv"
+	fi
+	
+	# software-based video encoder, with webcam (executed only if webcam is enabled)
+	if [ "$use_webcam" = 'true' ]
+	then
+		# two steps process, no live streaming (always executed with webcam)
+		out_offline_2st_soft_wcam="${outdir}/${shell}-offline-twosteps-software-webcam.mkv"
+		out_offline_2st_soft_wcam_effects="${outdir}/${shell}-offline-twosteps-software-webcam-fade-vol.mkv"
+		out_offline_2st_soft_wcam_wmark="${outdir}/${shell}-offline-twosteps-software-webcam-watermark.mkv"
+		out_offline_2st_soft_wcam_wmark_effects="${outdir}/${shell}-offline-twosteps-software-webcam-watermark-fade-vol.mkv"
+		
+		# one step process, no live streaming (always executed with webcam)
+		out_offline_1st_soft_wcam="${outdir}/${shell}-offline-onestep-software-webcam.mkv"
+		out_offline_1st_soft_wcam_wmark="${outdir}/${shell}-offline-onestep-software-webcam-watermark.mkv"
+		
+		if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
+		then
+			# live streaming without saving
+			out_live_nosave_soft_wcam="${outdir}/${shell}-live-nosave-software-webcam.flv"
+			out_live_nosave_soft_wcam_wmark="${outdir}/${shell}-live-nosave-software-webcam-watermark.flv"
+			
+			# live streaming with saving
+			out_live_save_soft_wcam="${outdir}/${shell}-live-save-software-webcam-noeffects.flv"
+			out_live_save_soft_wcam_wmark="${outdir}/${shell}-live-save-software-webcam-watermark.flv"
+		fi
+	fi
+	
+	# VAAPI video encoder (executed only if VAAPI is enabled)
+	if [ "$use_vaapi" = 'true' ]
+	then
+		# VAAPI video encoder, two steps process, no live streaming, no webcam (always executed in VAAPI)
+		out_offline_2st_vaapi_noeffects="${outdir}/${shell}-offline-twosteps-vaapi-noeffects.mkv"
+		out_offline_2st_vaapi_effects="${outdir}/${shell}-offline-twosteps-vaapi-fade-vol.mkv"
+		out_offline_2st_vaapi_wmark="${outdir}/${shell}-offline-twosteps-vaapi-watermark.mkv"
+		out_offline_2st_vaapi_wmark_effects="${outdir}/${shell}-offline-twosteps-vaapi-watermark-fade-vol.mkv"
+		
+		# VAAPI video encoder, one step process, no live streaming, no webcam (always executed in VAAPI)
+		out_offline_1st_vaapi_noeffects="${outdir}/${shell}-offline-onestep-vaapi-noeffects.mkv"
+		out_offline_1st_vaapi_wmark="${outdir}/${shell}-offline-onestep-vaapi-watermark.mkv"
+		
+		if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
+		then
+			# VAAPI video encoder, live streaming without saving, no webcam
+			out_live_nosave_vaapi_noeffects="${outdir}/${shell}-live-nosave-vaapi-noeffects.flv"
+			out_live_nosave_vaapi_wmark="${outdir}/${shell}-live-nosave-vaapi-watermark.flv"
+			
+			# VAAPI video encoder, live streaming with saving, no webcam
+			out_live_save_vaapi_noeffects="${outdir}/${shell}-live-save-vaapi-noeffects.flv"
+			out_live_save_vaapi_wmark="${outdir}/${shell}-live-save-vaapi-watermark.flv"
+		fi
+		
+		# VAAPI video encoder, with webcam (executed only if webcam is enabled)
+		if [ "$use_webcam" = 'true' ]
+		then
+			# two steps process, no live streaming
+			out_offline_2st_vaapi_wcam="${outdir}/${shell}-offline-twosteps-vaapi-webcam.mkv"
+			out_offline_2st_vaapi_wcam_effects="${outdir}/${shell}-offline-twosteps-vaapi-webcam-fade-vol.mkv"
+			out_offline_2st_vaapi_wcam_wmark="${outdir}/${shell}-offline-twosteps-vaapi-webcam-watermark.mkv"
+			out_offline_2st_vaapi_wcam_wmark_effects="${outdir}/${shell}-offline-twosteps-vaapi-webcam-watermark-fade-vol.mkv"
+			
+			# one step process, no live streaming
+			out_offline_1st_vaapi_wcam="${outdir}/${shell}-offline-onestep-vaapi-webcam.mkv"
+			out_offline_1st_vaapi_wcam_wmark="${outdir}/${shell}-offline-onestep-vaapi-webcam-watermark.mkv"
+			
+			if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
+			then
+				# live streaming without saving
+				out_live_nosave_vaapi_wcam="${outdir}/${shell}-live-nosave-vaapi-webcam.flv"
+				out_live_nosave_vaapi_wcam_wmark="${outdir}/${shell}-live-nosave-vaapi-webcam-watermark.flv"
+				
+				# live streaming with saving
+				out_live_save_vaapi_wcam="${outdir}/${shell}-live-save-vaapi-webcam-noeffects.flv"
+				out_live_save_vaapi_wcam_wmark="${outdir}/${shell}-live-save-vaapi-webcam-watermark.flv"
+			fi
+		fi
+	fi
+	
+	################################
+	# screencast complete commands #
+	################################
+	
+	# software-based video encoder, two steps process, no live streaming, no webcam (always executed)
+	test01="${common_cmd_soft} ${out_offline_2st_soft_noeffects}"
+	test02="${common_cmd_soft} ${effects} ${out_offline_2st_soft_effects}"
+	test03="${common_cmd_soft} ${wmark} ${out_offline_2st_soft_wmark}"
+	test04="${common_cmd_soft} ${wmark} ${effects} ${out_offline_2st_soft_wmark_effects}"
+	
+	# software-based video encoder, one step process, no live streaming, no webcam (always executed)
+	test05="${common_cmd_soft} ${one_step} ${out_offline_1st_soft_noeffects}"
+	test06="${common_cmd_soft} ${one_step} ${wmark} ${out_offline_1st_soft_wmark}"
+	
+	if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
+	then
+		# software-based video encoder, live streaming without saving, no webcam
+		test07="${common_cmd_live} ${live}$(printf '%s' "$out_live_nosave_soft_noeffects" | sed "s|/${shell}|/${shell}-url|")"
+		test08="${common_cmd_live} ${live}$(printf '%s' "$out_live_nosave_soft_wmark"     | sed "s|/${shell}|/${shell}-url|") ${wmark}"
+		
+		# software-based video encoder, live streaming with saving, no webcam
+		test09="${common_cmd_live} ${live}$(printf '%s' "$out_live_save_soft_noeffects" | sed "s|/${shell}|/${shell}-url|") ${keep} ${out_live_save_soft_noeffects}"
+		test10="${common_cmd_live} ${live}$(printf '%s' "$out_live_save_soft_wmark"     | sed "s|/${shell}|/${shell}-url|") ${wmark} ${keep} ${out_live_save_soft_wmark}"
+	fi
+	
+	# software-based video encoder, with webcam (executed only if webcam is enabled)
+	if [ "$use_webcam" = 'true' ]
+	then
+		# two steps process, no live streaming (always executed with webcam)
+		test11="${common_cmd_soft} ${wcam} ${out_offline_2st_soft_wcam}"
+		test12="${common_cmd_soft} ${wcam} ${effects} ${out_offline_2st_soft_wcam_effects}"
+		test13="${common_cmd_soft} ${wcam} ${wmark} ${out_offline_2st_soft_wcam_wmark}"
+		test14="${common_cmd_soft} ${wcam} ${wmark} ${effects} ${out_offline_2st_soft_wcam_wmark_effects}"
+		
+		# one step process, no live streaming (always executed with webcam)
+		test15="${common_cmd_soft} ${wcam} ${one_step} ${out_offline_1st_soft_wcam}"
+		test16="${common_cmd_soft} ${wcam} ${one_step} ${wmark} ${out_offline_1st_soft_wcam_wmark}"
+		
+		if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
+		then
+			# live streaming without saving
+			test17="${common_cmd_live} ${wcam} ${live}$(printf '%s' "$out_live_nosave_soft_wcam"       | sed "s|/${shell}|/${shell}-url|")"
+			test18="${common_cmd_live} ${wcam} ${live}$(printf '%s' "$out_live_nosave_soft_wcam_wmark" | sed "s|/${shell}|/${shell}-url|") ${wmark}"
+			
+			# live streaming with saving
+			test19="${common_cmd_live} ${wcam} ${live}$(printf '%s' "$out_live_save_soft_wcam"       | sed "s|/${shell}|/${shell}-url|") ${keep} ${out_live_save_soft_wcam}"
+			test20="${common_cmd_live} ${wcam} ${live}$(printf '%s' "$out_live_save_soft_wcam_wmark" | sed "s|/${shell}|/${shell}-url|") ${wmark} ${keep} ${out_live_save_soft_wcam_wmark}"
+		fi
+	fi
+	
+	# VAAPI video encoder (executed only if vaapi is enabled)
+	if [ "$use_vaapi" = 'true' ]
+	then
+		# VAAPI video encoder, two steps process, no live streaming, no webcam (always executed in VAAPI)
+		test21="${common_cmd_vaapi} ${out_offline_2st_vaapi_noeffects}"
+		test22="${common_cmd_vaapi} ${effects} ${out_offline_2st_vaapi_effects}"
+		test23="${common_cmd_vaapi} ${wmark} ${out_offline_2st_vaapi_wmark}"
+		test24="${common_cmd_vaapi} ${wmark} ${effects} ${out_offline_2st_vaapi_wmark_effects}"
+		
+		# VAAPI video encoder, one step process, no live streaming, no webcam (always executed in VAAPI)
+		test25="${common_cmd_vaapi} ${one_step} ${out_offline_1st_vaapi_noeffects}"
+		test26="${common_cmd_vaapi} ${one_step} ${wmark} ${out_offline_1st_vaapi_wmark}"
+		
+		if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
+		then
+			# VAAPI video encoder, live streaming without saving, no webcam
+			test27="${common_cmd_vaapi_live} ${live}$(printf '%s' "$out_live_nosave_vaapi_noeffects" | sed "s|/${shell}|/${shell}-url|")"
+			test28="${common_cmd_vaapi_live} ${live}$(printf '%s' "$out_live_nosave_vaapi_wmark"     | sed "s|/${shell}|/${shell}-url|") ${wmark}"
+			
+			# VAAPI video encoder, live streaming with saving, no webcam
+			test29="${common_cmd_vaapi_live} ${live}$(printf '%s' "$out_live_save_vaapi_noeffects" | sed "s|/${shell}|/${shell}-url|") ${keep} ${out_live_save_vaapi_noeffects}"
+			test30="${common_cmd_vaapi_live} ${live}$(printf '%s' "$out_live_save_vaapi_wmark"     | sed "s|/${shell}|/${shell}-url|") ${wmark} ${keep} ${out_live_save_vaapi_wmark}"
+		fi
+		
+		# VAAPI video encoder, with webcam (executed only if webcam is enabled)
+		if [ "$use_webcam" = 'true' ]
+		then
+			# two steps process, no live streaming
+			test31="${common_cmd_vaapi} ${wcam} ${out_offline_2st_vaapi_wcam}"
+			test32="${common_cmd_vaapi} ${wcam} ${effects} ${out_offline_2st_vaapi_wcam_effects}"
+			test33="${common_cmd_vaapi} ${wcam} ${wmark} ${out_offline_2st_vaapi_wcam_wmark}"
+			test34="${common_cmd_vaapi} ${wcam} ${wmark} ${effects} ${out_offline_2st_vaapi_wcam_wmark_effects}"
+			
+			# one step process, no live streaming
+			test35="${common_cmd_vaapi} ${wcam} ${one_step} ${out_offline_1st_vaapi_wcam}"
+			test36="${common_cmd_vaapi} ${wcam} ${one_step} ${wmark} ${out_offline_1st_vaapi_wcam_wmark}"
+			
+			if [ "$live_streaming" = 'true' ] && [ "$AUDIOIN" != 'none' ]
+			then
+				# live streaming without saving
+				test37="${common_cmd_vaapi_live} ${wcam} ${live}$(printf '%s' "$out_live_nosave_vaapi_wcam "      | sed "s|/${shell}|/${shell}-url|")"
+				test38="${common_cmd_vaapi_live} ${wcam} ${live}$(printf '%s' "$out_live_nosave_vaapi_wcam_wmark" | sed "s|/${shell}|/${shell}-url|") ${wmark}"
+				
+				# live streaming with saving
+				test39="${common_cmd_vaapi_live} ${wcam} ${live}$(printf '%s' "$out_live_save_vaapi_wcam"       | sed "s|/${shell}|/${shell}-url|") ${keep} ${out_live_save_vaapi_wcam}"
+				test40="${common_cmd_vaapi_live} ${wcam} ${live}$(printf '%s' "$out_live_save_vaapi_wcam_wmark" | sed "s|/${shell}|/${shell}-url|") ${wmark} ${keep} ${out_live_save_vaapi_wcam_wmark}"
+			fi
+		fi
+	fi
 }
 
 # execute the tests
 run_tests() {
-    shell_fullpath=$(sed -n '1p' "$scfile" | sed 's/#!//')
-    
-    printf '%s' "${color_green}using shell: ${shell_fullpath}${color_off}"
-    
-    if [ "$shell_fullpath" = '/bin/sh' ] && [ -h "$shell_fullpath" ]
-    then
-        # get symlink target in POSIX
-        # shellcheck disable=SC2012
-        pointed_shell="$(ls -dl /bin/sh | awk '{ print $NF }')"
-        shell="$pointed_shell"
-        
-        printf '%s\n' "${color_green} (points to '${shell}')${color_off}"
-    else
-        printf '\n'
-    fi
-    
-    set_tests
-    
-    # cicle through the tests for a single shell (POSIX)
-    for cmd in "$test01" "$test02" "$test03" "$test04" "$test05" "$test06" "$test07" "$test08" "$test09" "$test10" \
-               "$test11" "$test12" "$test13" "$test14" "$test15" "$test16" "$test17" "$test18" "$test19" "$test20" \
-               "$test21" "$test22" "$test23" "$test24" "$test25" "$test26" "$test27" "$test28" "$test29" "$test30" \
-               "$test31" "$test32" "$test33" "$test34" "$test35" "$test36" "$test37" "$test38" "$test39" "$test40"
-    do
-        [ -z "$cmd" ] && continue # skip undefined/null tests
-        
-        printf '%s' "${color_green}running test [$(printf '%03d' "$n")/$(printf '%03d' "$total")]...${color_off} "
-        
-        if $cmd >/dev/null 2>&1
-        then
-            printf '%s\n' "${color_green}passed${color_off}"
-        else
-            failed_cdms="$(printf '%s\n%s' "$failed_cdms" "${color_red}${shell}:${color_off} ${cmd}")"
-            
-            printf '%s\n' "${color_red}failed!${color_off}"
-            
-            errors="$((errors + 1))"
-        fi
-        
-        n="$((n + 1))"
-    done
+	shell_fullpath=$(sed -n '1p' "$scfile" | sed 's/#!//')
+	
+	printf '%s' "${color_green}using shell: ${shell_fullpath}${color_off}"
+	
+	if [ "$shell_fullpath" = '/bin/sh' ] && [ -h "$shell_fullpath" ]
+	then
+		# get symlink target in POSIX
+		# shellcheck disable=SC2012
+		pointed_shell="$(ls -dl /bin/sh | awk '{ print $NF }')"
+		shell="$pointed_shell"
+		
+		printf '%s\n' "${color_green} (points to '${shell}')${color_off}"
+	else
+		printf '\n'
+	fi
+	
+	set_tests
+	
+	# cicle through the tests for a single shell (POSIX)
+	for cmd in "$test01" "$test02" "$test03" "$test04" "$test05" "$test06" "$test07" "$test08" "$test09" "$test10" \
+			   "$test11" "$test12" "$test13" "$test14" "$test15" "$test16" "$test17" "$test18" "$test19" "$test20" \
+			   "$test21" "$test22" "$test23" "$test24" "$test25" "$test26" "$test27" "$test28" "$test29" "$test30" \
+			   "$test31" "$test32" "$test33" "$test34" "$test35" "$test36" "$test37" "$test38" "$test39" "$test40"
+	do
+		[ -z "$cmd" ] && continue # skip undefined/null tests
+		
+		printf '%s' "${color_green}running test [$(printf '%03d' "$n")/$(printf '%03d' "$total")]...${color_off} "
+		
+		if $cmd >/dev/null 2>&1
+		then
+			printf '%s\n' "${color_green}passed${color_off}"
+		else
+			failed_cdms="$(printf '%s\n%s' "$failed_cdms" "${color_red}${shell}:${color_off} ${cmd}")"
+			
+			printf '%s\n' "${color_red}failed!${color_off}"
+			
+			errors="$((errors + 1))"
+		fi
+		
+		n="$((n + 1))"
+	done
 }
 
 #########################################
@@ -365,31 +365,31 @@ if [ -n "$TERM" ] &&
    [ "$TERM" != 'unknown' ] &&
    command -v tput >/dev/null 2>&1
 then
-    color_off="$(tput sgr0)"
-    color_bold="$(tput bold)"
-    color_green="$(tput setaf 2)"
-    color_dark_yellow="$(tput setaf 3)"
-    color_yellow="${color_bold}$(tput setaf 3)"
-    color_red="${color_bold}$(tput setaf 1)"
+	color_off="$(tput sgr0)"
+	color_bold="$(tput bold)"
+	color_green="$(tput setaf 2)"
+	color_dark_yellow="$(tput setaf 3)"
+	color_yellow="${color_bold}$(tput setaf 3)"
+	color_red="${color_bold}$(tput setaf 1)"
 fi
 
 # enable some options if the executing shell is zsh
 if [ -n "$ZSH_VERSION" ]
 then
-    if command -v setopt >/dev/null 2>&1
-    then
-        setopt SH_WORD_SPLIT # enable variable word splitting
-    else
-        printf '%s\n' "${color_red}error:${color_off} script appears to be running in zsh but setopt was not found, aborting tests" >&2
-        exit 1
-    fi
+	if command -v setopt >/dev/null 2>&1
+	then
+		setopt SH_WORD_SPLIT # enable variable word splitting
+	else
+		printf '%s\n' "${color_red}error:${color_off} script appears to be running in zsh but setopt was not found, aborting tests" >&2
+		exit 1
+	fi
 fi
 
 # check if a X session is running
 if [ -z "$DISPLAY" ]
 then
-    printf '%s\n' "${color_red}error:${color_off} it seems that a X session is not running, aborting tests" >&2
-    exit 1
+	printf '%s\n' "${color_red}error:${color_off} it seems that a X session is not running, aborting tests" >&2
+	exit 1
 fi
 
 # get the components supported by the detected ffmpeg build
@@ -405,120 +405,120 @@ ffmpeg_codecs="$( ffmpeg -codecs  -v quiet)" # encoders and decoders
 # check for some required ffmpeg components
 for component in matroska flv vorbis libmp3lame theora libx264 h264_vaapi video4linux2,v4l2
 do
-    [ "$component" = 'h264_vaapi' ] && [ -z "$VAAPI" ] && continue
-    
-    [ "$component" = 'video4linux2,v4l2' ] && [ -z "$WEBCAM" ] && continue
-    
-    case "$component" in
-        matroska|flv)
-            type='muxer'
-            ;;
-        vorbis|theora|h264_vaapi)
-            type='encoder'
-            ;;
-        video4linux2,v4l2)
-            type='demuxer'
-            ;;
-    esac
-    
-    if ! check_component "$component" "$type"
-    then
-        if [ "$component" = 'flv' ] || [ "$component" = 'libmp3lame' ] || [ "$component" = 'libx264' ]
-        then
-            tests_per_group='6'
-            live_streaming='false'
-            printf '%s\n' "${color_yellow}warning:${color_off} the detected ffmpeg build has no support for '${component}' ${type}, disabling local live streaming tests"
-        else
-            printf '%s\n' "${color_red}error:${color_off} the detected ffmpeg build has no support for '${component}' ${type}, aborting tests..." >&2
-            exit 1
-        fi
-    fi
+	[ "$component" = 'h264_vaapi' ] && [ -z "$VAAPI" ] && continue
+	
+	[ "$component" = 'video4linux2,v4l2' ] && [ -z "$WEBCAM" ] && continue
+	
+	case "$component" in
+		matroska|flv)
+			type='muxer'
+			;;
+		vorbis|theora|h264_vaapi)
+			type='encoder'
+			;;
+		video4linux2,v4l2)
+			type='demuxer'
+			;;
+	esac
+	
+	if ! check_component "$component" "$type"
+	then
+		if [ "$component" = 'flv' ] || [ "$component" = 'libmp3lame' ] || [ "$component" = 'libx264' ]
+		then
+			tests_per_group='6'
+			live_streaming='false'
+			printf '%s\n' "${color_yellow}warning:${color_off} the detected ffmpeg build has no support for '${component}' ${type}, disabling local live streaming tests"
+		else
+			printf '%s\n' "${color_red}error:${color_off} the detected ffmpeg build has no support for '${component}' ${type}, aborting tests..." >&2
+			exit 1
+		fi
+	fi
 done
 
 # use another shell(s) if selected
 if [ -n "$USESHELL" ]
 then
-    original_shell="$(sed -n '1p' "$scfile" | sed 's|^#!/bin/||')"
-    
-    if [ "$USESHELL" = 'all' ]
-    then
-        # check for installed shells
-        for shell in $supported_shells
-        do
-            if command -v "$shell" >/dev/null 2>&1
-            then
-                test_shells="${test_shells} ${shell}"
-            else
-                printf '%s\n' "${color_yellow}warning:${color_off} '${shell}' was not found (skipping '${shell}' tests)"
-            fi
-        done
-        
-        if [ -z "$supported_shells" ]
-        then
-            if command -v /bin/sh >/dev/null 2>&1
-            then
-                test_shells='sh'
-            else
-                printf '%s\n' "${color_red}error:${color_off} no supported shells were found, aborting tests" >&2
-                exit 1
-            fi
-        fi
-        
-        test_shells="$(printf '%s' "$test_shells" | sed 's/^[[:space:]]*//')"
-    else
-        if ! command -v "$USESHELL" >/dev/null 2>&1
-        then
-            printf '%s\n' "${color_red}error:${color_off} '${USESHELL}' shell not found, aborting tests" >&2
-            exit 1
-        fi
-        
-        ./tools/chshell "$USESHELL" >/dev/null 2>&1
-        
-        test_shells="$USESHELL"
-    fi
+	original_shell="$(sed -n '1p' "$scfile" | sed 's|^#!/bin/||')"
+	
+	if [ "$USESHELL" = 'all' ]
+	then
+		# check for installed shells
+		for shell in $supported_shells
+		do
+			if command -v "$shell" >/dev/null 2>&1
+			then
+				test_shells="${test_shells} ${shell}"
+			else
+				printf '%s\n' "${color_yellow}warning:${color_off} '${shell}' was not found (skipping '${shell}' tests)"
+			fi
+		done
+		
+		if [ -z "$supported_shells" ]
+		then
+			if command -v /bin/sh >/dev/null 2>&1
+			then
+				test_shells='sh'
+			else
+				printf '%s\n' "${color_red}error:${color_off} no supported shells were found, aborting tests" >&2
+				exit 1
+			fi
+		fi
+		
+		test_shells="$(printf '%s' "$test_shells" | sed 's/^[[:space:]]*//')"
+	else
+		if ! command -v "$USESHELL" >/dev/null 2>&1
+		then
+			printf '%s\n' "${color_red}error:${color_off} '${USESHELL}' shell not found, aborting tests" >&2
+			exit 1
+		fi
+		
+		./tools/chshell "$USESHELL" >/dev/null 2>&1
+		
+		test_shells="$USESHELL"
+	fi
 else
-    test_shells="$(sed -n '1p' "$scfile" | sed 's@^#!.*/@@')"
+	test_shells="$(sed -n '1p' "$scfile" | sed 's@^#!.*/@@')"
 fi
 
 if [ -n "$USEDISPLAY" ]
 then
-    if ! xdpyinfo -display "$USEDISPLAY" >/dev/null 2>&1
-    then
-        printf '%s\n' "${color_red}error:${color_off} '${USEDISPLAY}' is not a valid display value on this system, aborting tests" >&2
-        exit 1
-    fi
+	if ! xdpyinfo -display "$USEDISPLAY" >/dev/null 2>&1
+	then
+		printf '%s\n' "${color_red}error:${color_off} '${USEDISPLAY}' is not a valid display value on this system, aborting tests" >&2
+		exit 1
+	fi
 fi
 
 # check if webcam tests are enabled
 if [ -n "$WEBCAM" ]
 then
-    if [ -c "$WEBCAM" ]
-    then
-        use_webcam='true'
-        webcam_info="${color_green}enabled (${WEBCAM})${color_off}"
-    else
-        printf '%s\n' "${color_red}error:${color_off} '${WEBCAM}' is not a valid webcam input device on this system, aborting tests" >&2
-        exit 1
-    fi
+	if [ -c "$WEBCAM" ]
+	then
+		use_webcam='true'
+		webcam_info="${color_green}enabled (${WEBCAM})${color_off}"
+	else
+		printf '%s\n' "${color_red}error:${color_off} '${WEBCAM}' is not a valid webcam input device on this system, aborting tests" >&2
+		exit 1
+	fi
 else
-    use_webcam='false'
-    webcam_info="${color_dark_yellow}disabled${color_off}"
+	use_webcam='false'
+	webcam_info="${color_dark_yellow}disabled${color_off}"
 fi
 
 # check if vaapi tests are enabled
 if [ -n "$VAAPI" ]
 then
-    if [ -c "$VAAPI" ]
-    then
-        use_vaapi='true'
-        vaapi_info="${color_green}enabled (device: ${VAAPI})${color_off}"
-    else
-        printf '%s\n' "${color_red}error:${color_off} '${VAAPI}' is not a valid DRM render node (VAAPI device) on this system, aborting tests" >&2
-        exit 1
-    fi
+	if [ -c "$VAAPI" ]
+	then
+		use_vaapi='true'
+		vaapi_info="${color_green}enabled (device: ${VAAPI})${color_off}"
+	else
+		printf '%s\n' "${color_red}error:${color_off} '${VAAPI}' is not a valid DRM render node (VAAPI device) on this system, aborting tests" >&2
+		exit 1
+	fi
 else
-    use_vaapi='false'
-    vaapi_info="${color_dark_yellow}disabled${color_off}"
+	use_vaapi='false'
+	vaapi_info="${color_dark_yellow}disabled${color_off}"
 fi
 
 # show startup information
@@ -537,9 +537,9 @@ total='0'
 
 for shell in $test_shells
 do
-    total="$((total + tests_per_group))"
-        
-    [ "$use_webcam" = 'true' ] && total="$((total + tests_per_group))"
+	total="$((total + tests_per_group))"
+		
+	[ "$use_webcam" = 'true' ] && total="$((total + tests_per_group))"
 done
 
 [ "$use_vaapi"  = 'true' ] && total="$((total * 2))"
@@ -549,46 +549,46 @@ done
 
 if [ ! -d "$outdir" ]
 then
-    printf '%s\n' "${color_red}error:${color_off} '${outdir}' is not a directory, aborting tests" >&2
-    exit 1
+	printf '%s\n' "${color_red}error:${color_off} '${outdir}' is not a directory, aborting tests" >&2
+	exit 1
 fi
 
 if [ ! -w "$outdir" ]
 then
-    printf '%s\n' "${color_red}error:${color_off} no write permission for directory '${outdir}', aborting tests" >&2
-    exit 1
+	printf '%s\n' "${color_red}error:${color_off} no write permission for directory '${outdir}', aborting tests" >&2
+	exit 1
 fi
 
 # delete previous tests
 if [ -n "$(find "$outdir" | sed '1d')" ]
 then
-    rm -f "$outdir"/*.mkv
-    rm -f "$outdir"/*.flv
+	rm -f "$outdir"/*.mkv
+	rm -f "$outdir"/*.flv
 fi
 
 # run tests for all detected shells (can take very long depending on the settings)
 if [ "$USESHELL" = 'all' ]
 then
-    for shell in $test_shells
-    do
-        last_shell="$shell"
-        
-        ./tools/chshell "$shell" >/dev/null 2>&1
-        
-        run_tests
-    done
+	for shell in $test_shells
+	do
+		last_shell="$shell"
+		
+		./tools/chshell "$shell" >/dev/null 2>&1
+		
+		run_tests
+	done
 # run test for a single shell
 else
-    last_shell="$shell"
-    run_tests
+	last_shell="$shell"
+	run_tests
 fi
 
 # results
 if [ "$errors" -eq '0' ]
 then
-    printf '\n%s\n' "${color_green}Result: all tests passed successfully!${color_off}"
+	printf '\n%s\n' "${color_green}Result: all tests passed successfully!${color_off}"
 else
-    cat <<- __EOF__
+	cat <<- __EOF__
 		
 		  ${color_green}Result:${color_off}
 		  ${color_green}- $(printf '%03d' $((total - errors))) test(s) passed successfully${color_off}
@@ -597,12 +597,12 @@ else
 		${color_red}The following commands failed:${color_off}
 __EOF__
 
-    while read -r cmd
-    do
-        printf '%s\n' "  ${color_red}- ${cmd}${color_off}"
-    done <<- __EOF__
+	while read -r cmd
+	do
+		printf '%s\n' "  ${color_red}- ${cmd}${color_off}"
+	done <<- __EOF__
 		$(printf '%s' "$failed_cdms")
 __EOF__
-    
-    exit 1
+	
+	exit 1
 fi

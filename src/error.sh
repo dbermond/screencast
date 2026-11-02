@@ -30,7 +30,7 @@
 # return value: not relevant
 # return code (status): not relevant
 command_error() {
-    exit_program "${1} option requires an argument"
+	exit_program "${1} option requires an argument"
 }
 
 # description:
@@ -41,9 +41,9 @@ command_error() {
 # return value: not relevant
 # return code (status): not relevant
 exit_program() {
-    print_error "$1"
-    notify 'critical' "$expire_time_long" "$error_icon" "error: ${1}"
-    exit 1
+	print_error "$1"
+	notify 'critical' "$expire_time_long" "$error_icon" "error: ${1}"
+	exit 1
 }
 
 # description:
@@ -56,25 +56,25 @@ exit_program() {
 # return value: not relevant
 # return code (status): not relevant
 component_error() {
-    print_error "the detected ffmpeg build has no support for '${1}' ${2}"
-    printf '%s%s\n'   '                      ' \
-                      "please install a ffmpeg build with support for '${1}' ${2}" >&2
-                      
-    notify 'critical' "$expire_time_long" "$error_icon" \
-           "error: the detected ffmpeg build has no support for '${1}' ${2}"
-    
-    if [ "$3" =  'true' ] && printf '%s' "$2" | grep -q '.*encoder$'
-    then
-        printf '%s%s\n'   '                      ' \
-                          "(or try a different ${2})" >&2
-                          
-    elif [ "$3" =  'true' ] && printf '%s' "$2" | grep -q 'muxer'
-    then
-        printf '%s%s\n'   '                      ' \
-                          "(or try a different ${2}/format)" >&2
-    fi
-    
-    exit 1
+	print_error "the detected ffmpeg build has no support for '${1}' ${2}"
+	printf '%s%s\n'   '                      ' \
+					  "please install a ffmpeg build with support for '${1}' ${2}" >&2
+					  
+	notify 'critical' "$expire_time_long" "$error_icon" \
+		   "error: the detected ffmpeg build has no support for '${1}' ${2}"
+	
+	if [ "$3" =  'true' ] && printf '%s' "$2" | grep -q '.*encoder$'
+	then
+		printf '%s%s\n'   '                      ' \
+						  "(or try a different ${2})" >&2
+						  
+	elif [ "$3" =  'true' ] && printf '%s' "$2" | grep -q 'muxer'
+	then
+		printf '%s%s\n'   '                      ' \
+						  "(or try a different ${2}/format)" >&2
+	fi
+	
+	exit 1
 }
 
 # description:
@@ -84,14 +84,14 @@ component_error() {
 # return value: not relevant
 # return code (status): not relevant
 ffmpeg_version_error() {
-    msg="$1"
-    
-    if [ "$auto_filename" = 'true' ] && [ "$format_setted" = 'false' ]
-    then
-        msg="${msg}
+	msg="$1"
+	
+	if [ "$auto_filename" = 'true' ] && [ "$format_setted" = 'false' ]
+	then
+		msg="${msg}
                       (did you forget to select the container format?)"
-    fi
-    
-    show_settings
-    exit_program "$msg"
+	fi
+	
+	show_settings
+	exit_program "$msg"
 }

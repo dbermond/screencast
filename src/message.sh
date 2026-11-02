@@ -29,19 +29,19 @@
 # return value: the message to print
 # return code (status): not relevant
 print_good() {
-    printf '%s\n' "${msg_header}${color_off} ${1}"
+	printf '%s\n' "${msg_header}${color_off} ${1}"
 }
 
 print_info() {
-    printf '%s\n' "${msg_header}${color_bold} info:${color_off} ${1}"
+	printf '%s\n' "${msg_header}${color_bold} info:${color_off} ${1}"
 }
 
 print_warn() {
-    printf '%s\n' "${msg_header}${color_yellow} warning:${color_off} ${1}"
+	printf '%s\n' "${msg_header}${color_yellow} warning:${color_off} ${1}"
 }
 
 print_error() {
-    printf '%s\n' "${msg_header}${color_red} error:${color_off} ${1}" >&2
+	printf '%s\n' "${msg_header}${color_red} error:${color_off} ${1}" >&2
 }
 
 # description: show a desktop notification if setted to do so
@@ -53,11 +53,11 @@ print_error() {
 # return value: none
 # return code (status): not relevant
 notify() {
-    if [ "$notifications" = 'true' ]
-    then
-        notify-send --urgency="$1" --expire-time="$2" --icon="$3" \
-            screencast "$(remove_spaces "$4")"
-    fi
+	if [ "$notifications" = 'true' ]
+	then
+		notify-send --urgency="$1" --expire-time="$2" --icon="$3" \
+			screencast "$(remove_spaces "$4")"
+	fi
 }
 
 # description: print message and show notification when finished
@@ -65,22 +65,22 @@ notify() {
 # return value: the printed message
 # return code (status): not relevant
 finish() {
-    print_good 'finish'
-    
-    if [ -f "$finish_icon_oxygen" ]
-    then
-        finish_icon="$finish_icon_oxygen"
-    else
-        finish_icon="$finish_icon_generic"
-    fi
-    
-    notify 'normal' "$expire_time_normal" "$finish_icon" 'finish'
-    
-    # play a sound after finish if requirements are present
-    if [ "$notifications" = 'true' ] && [ -f "$finish_sound" ] && command -v ffplay >/dev/null 2>&1
-    then
-        ffplay -v quiet -nodisp -autoexit -volume "$ffplay_volume" "$finish_sound" >/dev/null 2>&1 &
-    fi
-    
-    unset -v finish_icon
+	print_good 'finish'
+	
+	if [ -f "$finish_icon_oxygen" ]
+	then
+		finish_icon="$finish_icon_oxygen"
+	else
+		finish_icon="$finish_icon_generic"
+	fi
+	
+	notify 'normal' "$expire_time_normal" "$finish_icon" 'finish'
+	
+	# play a sound after finish if requirements are present
+	if [ "$notifications" = 'true' ] && [ -f "$finish_sound" ] && command -v ffplay >/dev/null 2>&1
+	then
+		ffplay -v quiet -nodisp -autoexit -volume "$ffplay_volume" "$finish_sound" >/dev/null 2>&1 &
+	fi
+	
+	unset -v finish_icon
 }

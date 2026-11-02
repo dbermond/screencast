@@ -22,29 +22,29 @@ initial_year='2015'
 if [ "$#" -eq '0' ] ||
    [ "$#" -gt '1' ]
 then
-    cat <<- __EOF__
+	cat <<- __EOF__
 		error: invalid usage
 		       use --help for help
 __EOF__
-    exit 1
+	exit 1
 fi
 
 if [ "$1" = '-h'     ] ||
    [ "$1" = '--help' ]
 then
-    cat <<- __EOF__
+	cat <<- __EOF__
 		chyear - change copyright year of all files in directory
 		Usage: chyear <year>
 __EOF__
-    exit 0
+	exit 0
 fi
 
 if printf '%s' "$1" | grep -q '[[:digit:]]\{4\}'
 then
-    actual_year="$1"
+	actual_year="$1"
 else
-    printf '%s\n' "error: '${1}' is not a valid argument for this program"
-    exit 1
+	printf '%s\n' "error: '${1}' is not a valid argument for this program"
+	exit 1
 fi
 
 if [ -n "$TERM" ] &&
@@ -52,33 +52,33 @@ if [ -n "$TERM" ] &&
    [ "$TERM" != 'unknown' ] &&
    command -v tput >/dev/null 2>&1
 then
-    color_off="$(tput sgr0)"
-    color_green="$(tput setaf 2)"
-    color_blue="$(tput setaf 12)"
+	color_off="$(tput sgr0)"
+	color_green="$(tput setaf 2)"
+	color_blue="$(tput setaf 12)"
 fi
 
 find . -name '.git' -prune -o -type f ! -name "$(printf '*\n*')" -print | while read -r file
 do
-    [ ! -f "$file" ] && continue
-    
-    printf '%s' "Parsing file '${file}'...  "
-    
-    if   grep -q "${initial_year}-[[:digit:]]\\{4\\}" "$file" &&
-       ! grep -q "${initial_year}-${actual_year}"     "$file"
-    then
-        sed -i "s/${initial_year}-[[:digit:]]\\{4\\}/${initial_year}-${actual_year}/g" "$file"
-        
-        printf '%s\n' "${color_green}changed to '${initial_year}-${actual_year}'${color_off}"
-        
-    # manpage files (escaped hyphens)
-    elif   grep -q "${initial_year}\\\\-[[:digit:]]\\{4\\}" "$file" &&
-         ! grep -q "${initial_year}\\\\-${actual_year}"     "$file"
-    then
-        sed -i "s/${initial_year}\\\\-[[:digit:]]\\{4\\}/${initial_year}\\\\-${actual_year}/g" "$file"
-        
-        printf '%s\n' "${color_green}changed to '${initial_year}\\-${actual_year}'${color_off}"
-        
-    else
-        printf '%s\n' "${color_blue}no changes${color_off}"
-    fi
+	[ ! -f "$file" ] && continue
+	
+	printf '%s' "Parsing file '${file}'...  "
+	
+	if   grep -q "${initial_year}-[[:digit:]]\\{4\\}" "$file" &&
+	   ! grep -q "${initial_year}-${actual_year}"     "$file"
+	then
+		sed -i "s/${initial_year}-[[:digit:]]\\{4\\}/${initial_year}-${actual_year}/g" "$file"
+		
+		printf '%s\n' "${color_green}changed to '${initial_year}-${actual_year}'${color_off}"
+		
+	# manpage files (escaped hyphens)
+	elif   grep -q "${initial_year}\\\\-[[:digit:]]\\{4\\}" "$file" &&
+		 ! grep -q "${initial_year}\\\\-${actual_year}"     "$file"
+	then
+		sed -i "s/${initial_year}\\\\-[[:digit:]]\\{4\\}/${initial_year}\\\\-${actual_year}/g" "$file"
+		
+		printf '%s\n' "${color_green}changed to '${initial_year}\\-${actual_year}'${color_off}"
+		
+	else
+		printf '%s\n' "${color_blue}no changes${color_off}"
+	fi
 done

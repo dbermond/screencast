@@ -30,11 +30,11 @@ if [ -n "$TERM" ] &&
    [ "$TERM" != 'unknown' ] &&
    command -v tput >/dev/null 2>&1
 then
-    color_off="$(tput sgr0)"
-    color_bold="${color_off}$(tput bold)"
-    color_blue="${color_bold}$(tput setaf 4)"
-    color_yellow="${color_bold}$(tput setaf 3)"
-    color_red="${color_bold}$(tput setaf 1)"
+	color_off="$(tput sgr0)"
+	color_bold="${color_off}$(tput bold)"
+	color_blue="${color_bold}$(tput setaf 4)"
+	color_yellow="${color_bold}$(tput setaf 3)"
+	color_red="${color_bold}$(tput setaf 1)"
 fi
 
 # message header (colored, will fallback to non-colored if no color support)
@@ -43,8 +43,8 @@ msg_header="${color_blue}[ ${color_bold}screencast${color_blue} ]"
 # enable some options if the executing shell is zsh
 if [ -n "$ZSH_VERSION" ]
 then
-    command -v setopt >/dev/null 2>&1 || exit_program 'script appears to be running in zsh but setopt was not found'
-    setopt SH_WORD_SPLIT # enable variable word splitting
+	command -v setopt >/dev/null 2>&1 || exit_program 'script appears to be running in zsh but setopt was not found'
+	setopt SH_WORD_SPLIT # enable variable word splitting
 fi
 
 get_cmd_line "$@"
@@ -82,14 +82,14 @@ ff_video_options="${video_input_options} ${border_options} -framerate ${video_ra
 # do a live streaming if chosen by user (-L/--live-streaming)
 if [ "$streaming" = 'true' ]
 then
-    live_streaming
+	live_streaming
 
 # record offline if live streaming is not chosen by user
 else
-    if [ "$one_step" = 'true' ]
-    then
-        record_offline_one_step
-    else
-        record_offline_two_steps
-    fi
+	if [ "$one_step" = 'true' ]
+	then
+		record_offline_one_step
+	else
+		record_offline_two_steps
+	fi
 fi

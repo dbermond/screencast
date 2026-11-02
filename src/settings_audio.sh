@@ -24,39 +24,39 @@
 
 # supported audio encoders (one per line for accurate grepping and easy deletion)
 supported_audiocodecs_all="$(cat <<- __EOF__
-		aac
-		opus
-		vorbis
-		mp3lame
-		shine
-		wma
-		none
+	aac
+	opus
+	vorbis
+	mp3lame
+	shine
+	wma
+	none
 __EOF__
 )"
 audiocodecs_aac="$(cat <<- __EOF__
-		aac
+	aac
 __EOF__
 )"
 audiocodecs_opus="$(cat <<- __EOF__
-		opus
+	opus
 __EOF__
 )"
 audiocodecs_vorbis="$(cat <<- __EOF__
-		vorbis
+	vorbis
 __EOF__
 )"
 audiocodecs_mp3="$(cat <<- __EOF__
-		mp3lame
-		shine
+	mp3lame
+	shine
 __EOF__
 )"
 audiocodecs_wma="$(cat <<- __EOF__
-		wma
+	wma
 __EOF__
 )"
 supported_audiocodecs_lossless="$(cat <<- __EOF__
-		pcm_s16le
-		flac
+	pcm_s16le
+	flac
 __EOF__
 )"
 # lossless audio encoder settings functions
@@ -72,23 +72,23 @@ __EOF__
 #   the program will exit with error if the selected lossless audio encoder is not supported
 #   by the detected ffmpeg build
 lossless_audiocodec_settings_pcm_s16le() {
-    if check_component pcm_s16le encoder &&
-       check_component pcm_s16le decoder
-    then
-        audio_record_codec="-codec:a pcm_s16le -ar 48000 -ac ${audio_output_channels}"
-    else
-        return 1
-    fi
+	if check_component pcm_s16le encoder &&
+	   check_component pcm_s16le decoder
+	then
+		audio_record_codec="-codec:a pcm_s16le -ar 48000 -ac ${audio_output_channels}"
+	else
+		return 1
+	fi
 }
 
 lossless_audiocodec_settings_flac() {
-    if check_component flac encoder &&
-       check_component flac decoder
-    then
-        audio_record_codec="-codec:a flac -b:a 320k -ar 48000 -ac ${audio_output_channels}"
-    else
-        return 1
-    fi
+	if check_component flac encoder &&
+	   check_component flac decoder
+	then
+		audio_record_codec="-codec:a flac -b:a 320k -ar 48000 -ac ${audio_output_channels}"
+	else
+		return 1
+	fi
 }
 
 # audio encoder settings functions
@@ -101,59 +101,59 @@ lossless_audiocodec_settings_flac() {
 #   the program will exit with error if the selected audio encoder is not supported
 #   by the detected ffmpeg build
 audiocodec_settings_aac() {
-    if check_component libfdk_aac encoder
-    then
-        if [ "$streaming" = 'true' ]
-        then
-            audio_encode_codec="-codec:a libfdk_aac -b:a  96k -ar 44100 -ac ${audio_output_channels}"
-        else
-            audio_encode_codec="-codec:a libfdk_aac -b:a 128k -ar 44100 -ac ${audio_output_channels}"
-        fi
-    else
-        check_component aac encoder || component_error 'libfdk_aac or aac' 'audio encoder' true
-        
-        if [ "$streaming" = 'true' ]
-        then
-            audio_encode_codec="-codec:a aac -b:a  96k -ar 44100 -ac ${audio_output_channels}"
-        else
-            audio_encode_codec="-codec:a aac -b:a 128k -ar 44100 -ac ${audio_output_channels}"
-        fi
-    fi
+	if check_component libfdk_aac encoder
+	then
+		if [ "$streaming" = 'true' ]
+		then
+			audio_encode_codec="-codec:a libfdk_aac -b:a  96k -ar 44100 -ac ${audio_output_channels}"
+		else
+			audio_encode_codec="-codec:a libfdk_aac -b:a 128k -ar 44100 -ac ${audio_output_channels}"
+		fi
+	else
+		check_component aac encoder || component_error 'libfdk_aac or aac' 'audio encoder' true
+		
+		if [ "$streaming" = 'true' ]
+		then
+			audio_encode_codec="-codec:a aac -b:a  96k -ar 44100 -ac ${audio_output_channels}"
+		else
+			audio_encode_codec="-codec:a aac -b:a 128k -ar 44100 -ac ${audio_output_channels}"
+		fi
+	fi
 }
 
 audiocodec_settings_vorbis() {
-    check_component libvorbis encoder || component_error libvorbis 'audio encoder' true
-    audio_encode_codec="-codec:a libvorbis -qscale:a 4 -ar 44100 -ac ${audio_output_channels}"
+	check_component libvorbis encoder || component_error libvorbis 'audio encoder' true
+	audio_encode_codec="-codec:a libvorbis -qscale:a 4 -ar 44100 -ac ${audio_output_channels}"
 }
 
 audiocodec_settings_opus() {
-    check_component libopus encoder || component_error libopus 'audio encoder' true
-    audio_encode_codec="-codec:a libopus -b:a 128k -ar 48000 -ac ${audio_output_channels}"
+	check_component libopus encoder || component_error libopus 'audio encoder' true
+	audio_encode_codec="-codec:a libopus -b:a 128k -ar 48000 -ac ${audio_output_channels}"
 }
 
 audiocodec_settings_mp3lame() {
-    check_component libmp3lame encoder || component_error libmp3lame 'audio encoder' true
-    
-    if [ "$streaming" = 'true' ]
-    then
-        audio_encode_codec="-codec:a libmp3lame -b:a  96k -ar 44100 -ac ${audio_output_channels}"
-    else
-        audio_encode_codec="-codec:a libmp3lame -b:a 128k -ar 44100 -ac ${audio_output_channels}"
-    fi
+	check_component libmp3lame encoder || component_error libmp3lame 'audio encoder' true
+	
+	if [ "$streaming" = 'true' ]
+	then
+		audio_encode_codec="-codec:a libmp3lame -b:a  96k -ar 44100 -ac ${audio_output_channels}"
+	else
+		audio_encode_codec="-codec:a libmp3lame -b:a 128k -ar 44100 -ac ${audio_output_channels}"
+	fi
 }
 
 audiocodec_settings_shine() {
-    check_component libshine encoder || component_error libshine 'audio encoder' true
-    
-    if [ "$streaming" = 'true' ]
-    then
-        audio_encode_codec="-codec:a libshine -b:a  96k -ar 44100 -ac ${audio_output_channels}"
-    else
-        audio_encode_codec="-codec:a libshine -b:a 128k -ar 44100 -ac ${audio_output_channels}"
-    fi
+	check_component libshine encoder || component_error libshine 'audio encoder' true
+	
+	if [ "$streaming" = 'true' ]
+	then
+		audio_encode_codec="-codec:a libshine -b:a  96k -ar 44100 -ac ${audio_output_channels}"
+	else
+		audio_encode_codec="-codec:a libshine -b:a 128k -ar 44100 -ac ${audio_output_channels}"
+	fi
 }
 
 audiocodec_settings_wma() {
-    check_component wmav2 encoder || component_error wmav2 'audio encoder' true
-    audio_encode_codec="-codec:a wmav2 -b:a 128k -ar 44100 -ac ${audio_output_channels}"
+	check_component wmav2 encoder || component_error wmav2 'audio encoder' true
+	audio_encode_codec="-codec:a wmav2 -b:a 128k -ar 44100 -ac ${audio_output_channels}"
 }

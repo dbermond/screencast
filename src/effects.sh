@@ -31,23 +31,23 @@
 #   1 - an invalid special positon string was passed
 # sets special variables: $special_position - the value to which the string translates
 check_special_position() {
-    case "$1" in
-        topright|tr)
-            special_position="main_w-overlay_w-${corner_padding}:${corner_padding}"
-            ;;
-        bottomright|br)
-            special_position="main_w-overlay_w-${corner_padding}:main_h-overlay_h-${corner_padding}"
-            ;;
-        topleft|tl)
-            special_position="${corner_padding}:${corner_padding}"
-            ;;
-        bottomleft|bl)
-            special_position="${corner_padding}:main_h-overlay_h-${corner_padding}"
-            ;;
-        *)
-            return 1
-            ;;
-    esac
+	case "$1" in
+		topright|tr)
+			special_position="main_w-overlay_w-${corner_padding}:${corner_padding}"
+			;;
+		bottomright|br)
+			special_position="main_w-overlay_w-${corner_padding}:main_h-overlay_h-${corner_padding}"
+			;;
+		topleft|tl)
+			special_position="${corner_padding}:${corner_padding}"
+			;;
+		bottomleft|bl)
+			special_position="${corner_padding}:main_h-overlay_h-${corner_padding}"
+			;;
+		*)
+			return 1
+			;;
+	esac
 }
 
 # description:
@@ -61,15 +61,15 @@ check_special_position() {
 #   this png optimizer check should be on check_cmd_line(), but it is implemented
 #   as a separate function to allow it to be executed before check_requirements()
 check_pngoptimizer() {
-    if [ "$pngoptimizer_setted" = 'true' ]
-    then
-        get_supported_pngoptmz
-        
-        if ! printf '%s' "$supported_pngoptmz" | grep -q "^${pngoptimizer}$"
-        then
-            exit_program "'${pngoptimizer}' is not a valid PNG optimizer for this program"
-        fi
-    fi
+	if [ "$pngoptimizer_setted" = 'true' ]
+	then
+		get_supported_pngoptmz
+		
+		if ! printf '%s' "$supported_pngoptmz" | grep -q "^${pngoptimizer}$"
+		then
+			exit_program "'${pngoptimizer}' is not a valid PNG optimizer for this program"
+		fi
+	fi
 }
 
 # description: optimize the png (watermark) image
@@ -78,15 +78,15 @@ check_pngoptimizer() {
 # return code (status): not relevant
 # note: needs $wmark_image
 optimize_png() {
-    print_good 'optimizing watermark image'
-    
-    [ "$pngoptimizer" != 'opt-png' ] && "get_pngoptmz_settings_${pngoptimizer}"
-    
-    "$pngoptimizer" $pngoptmz_settings "$wmark_image"
-    
-    # use advdef to optimize PNG even more
-    get_pngoptmz_settings_advdef
-    advdef $advdef_settings "$wmark_image"
+	print_good 'optimizing watermark image'
+	
+	[ "$pngoptimizer" != 'opt-png' ] && "get_pngoptmz_settings_${pngoptimizer}"
+	
+	"$pngoptimizer" $pngoptmz_settings "$wmark_image"
+	
+	# use advdef to optimize PNG even more
+	get_pngoptmz_settings_advdef
+	advdef $advdef_settings "$wmark_image"
 }
 
 # description: create a text watermark and set watermark options to be passed to ffmpeg command
@@ -97,60 +97,60 @@ optimize_png() {
 #   1 - failed to create text watermark image
 # sets special variables: $watermark_vfilter - ffmpeg video filter options for watermark
 create_watermark() {
-    print_good 'generating watermark image'
-    rndstr_png="$(randomstr '12')" # random string for tmp png filename
-    wmark_image="${tmpdir}/screencast-tmpimage-${rndstr_png}.png"
-    
-    # get font pointsize
-    watermark_pointsize="$(magick -size "$watermark_size" \
-                                  -font "$watermark_font" \
-                                  label:"$watermark_text" \
-                                  -format '%[label:pointsize]' \
-                                  info:)"
-    
-    # check if font pointsize was correctly obtained (integer/float number)
-    if ! printf '%s' "$watermark_pointsize" | grep -Eq '^[0-9]+(|\.[0-9]+)$'
-    then
-        exit_program 'failed to obtain the watermark font pointsize'
-    fi
-    
-    # generate the watermark
-    if ! magick \
-            -size "$watermark_size" \
-            -font "$watermark_font" \
-            -pointsize "$watermark_pointsize" \
-            -gravity center \
-            \( \
-                xc:grey30 \
-                -draw "fill gray70  text 0,0  '${watermark_text}'" \
-            \) \
-            \( \
-                xc:black \
-                -draw "fill white  text  1,1  '${watermark_text}'  \
-                                   text  0,0  '${watermark_text}'  \
-                       fill black  text -1,-1 '${watermark_text}'" \
-                -alpha Off \
-            \) \
-            -alpha Off \
-            -compose copy-opacity \
-            -composite \
-            -trim \
-            +repage \
-            "$wmark_image"
-    then
-        exit_program 'failed to create the watermark image'
-    fi
-    
-    # check if the generated watermark is a PNG image file
-    if ! file "$wmark_image" | grep -q 'PNG image data'
-    then
-        exit_program 'the generated watermark is not a PNG image file'
-    fi
-    
-    # optimize PNG image if chosen by user (-g/--png-optimizer)
-    [ "$pngoptimizer" != 'none' ] && optimize_png
-    
-    return 0
+	print_good 'generating watermark image'
+	rndstr_png="$(randomstr '12')" # random string for tmp png filename
+	wmark_image="${tmpdir}/screencast-tmpimage-${rndstr_png}.png"
+	
+	# get font pointsize
+	watermark_pointsize="$(magick -size "$watermark_size" \
+								  -font "$watermark_font" \
+								  label:"$watermark_text" \
+								  -format '%[label:pointsize]' \
+								  info:)"
+	
+	# check if font pointsize was correctly obtained (integer/float number)
+	if ! printf '%s' "$watermark_pointsize" | grep -Eq '^[0-9]+(|\.[0-9]+)$'
+	then
+		exit_program 'failed to obtain the watermark font pointsize'
+	fi
+	
+	# generate the watermark
+	if ! magick \
+			-size "$watermark_size" \
+			-font "$watermark_font" \
+			-pointsize "$watermark_pointsize" \
+			-gravity center \
+			\( \
+				xc:grey30 \
+				-draw "fill gray70  text 0,0  '${watermark_text}'" \
+			\) \
+			\( \
+				xc:black \
+				-draw "fill white  text  1,1  '${watermark_text}'  \
+								   text  0,0  '${watermark_text}'  \
+					   fill black  text -1,-1 '${watermark_text}'" \
+				-alpha Off \
+			\) \
+			-alpha Off \
+			-compose copy-opacity \
+			-composite \
+			-trim \
+			+repage \
+			"$wmark_image"
+	then
+		exit_program 'failed to create the watermark image'
+	fi
+	
+	# check if the generated watermark is a PNG image file
+	if ! file "$wmark_image" | grep -q 'PNG image data'
+	then
+		exit_program 'the generated watermark is not a PNG image file'
+	fi
+	
+	# optimize PNG image if chosen by user (-g/--png-optimizer)
+	[ "$pngoptimizer" != 'none' ] && optimize_png
+	
+	return 0
 }
 
 # description: sets video fade options to be passed to ffmpeg command
@@ -159,39 +159,39 @@ create_watermark() {
 # return code (status): not relevant
 # sets special variables: $fade_options - ffmpeg fade options
 videofade() {
-    get_fade_settings
-    
-    # get recorded video length in seconds
-    video_length="$(ffprobe \
-                        -i "${tmpdir}/screencast-lossless-${rndstr_video}.${rec_extension}" \
-                        -show_entries format='duration' \
-                        -v quiet \
-                        -of csv='p=0')"
-    
-    # set start time of fade-out in seconds
-    total_fadeout="$(awk "BEGIN { OFMT=\"%.2f\"; print ${fade_length}  + ${fade_solid_length} }")"
-    fadeout_start="$(awk "BEGIN { OFMT=\"%.2f\"; print ${video_length} - ${total_fadeout} }")"
-    
-    # build ffmpeg fade in/out options
-    fadein="fade=type=in:start_time=${fade_solid_length}:duration=${fade_length}:color=${fade_color}"
-    fadeout="fade=type=out:start_time=${fadeout_start}:duration=${fade_length}:color=${fade_color}"
-    
-    # check the chosen fade type and set ffmpeg fade options if necessary
-    case "$fade" in
-        in)
-            fade_options="$fadein"
-            ;;
-        out)
-            fade_options="$fadeout"
-            ;;
-        both)
-            fade_options="${fadein},${fadeout}"
-            ;;
-    esac
-    
-    unset -v video_length
-    unset -v total_fadeout
-    unset -v fadeout_start
-    unset -v fadein
-    unset -v fadeout
+	get_fade_settings
+	
+	# get recorded video length in seconds
+	video_length="$(ffprobe \
+						-i "${tmpdir}/screencast-lossless-${rndstr_video}.${rec_extension}" \
+						-show_entries format='duration' \
+						-v quiet \
+						-of csv='p=0')"
+	
+	# set start time of fade-out in seconds
+	total_fadeout="$(awk "BEGIN { OFMT=\"%.2f\"; print ${fade_length}  + ${fade_solid_length} }")"
+	fadeout_start="$(awk "BEGIN { OFMT=\"%.2f\"; print ${video_length} - ${total_fadeout} }")"
+	
+	# build ffmpeg fade in/out options
+	fadein="fade=type=in:start_time=${fade_solid_length}:duration=${fade_length}:color=${fade_color}"
+	fadeout="fade=type=out:start_time=${fadeout_start}:duration=${fade_length}:color=${fade_color}"
+	
+	# check the chosen fade type and set ffmpeg fade options if necessary
+	case "$fade" in
+		in)
+			fade_options="$fadein"
+			;;
+		out)
+			fade_options="$fadeout"
+			;;
+		both)
+			fade_options="${fadein},${fadeout}"
+			;;
+	esac
+	
+	unset -v video_length
+	unset -v total_fadeout
+	unset -v fadeout_start
+	unset -v fadein
+	unset -v fadeout
 }

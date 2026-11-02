@@ -20,38 +20,38 @@
 if [ "$#" -eq '0' ] ||
    [ "$#" -gt '1' ]
 then
-    cat <<- __EOF__
+	cat <<- __EOF__
 		error: invalid usage
 		       use --help for help
 __EOF__
-    exit 1
+	exit 1
 fi
 
 if [ "$1" = '-h'     ] ||
    [ "$1" = '--help' ]
 then
-    cat <<- __EOF__
+	cat <<- __EOF__
 		chshell - change shell in screencast shebang
 		Usage: chshell <shell>
 __EOF__
-    exit 0
+	exit 0
 fi
 
 if [ -f './screencast' ]
 then
-    sed -i "1s|^#!/bin/.*$|#!/bin/${1}|" ./screencast
-    
-    case "$1" in
-        ash|bash|csh|dash|ksh|posh|sh|tcsh|yash|zsh)
-            :
-            ;;
-        *)
-            printf '%s\n' "warning: '${1}' is not a commonly used shell (screencast may not work with it)"
-            ;;
-    esac
-    
-    printf '%s\n' "Changed screencast shell to '${1}'"
+	sed -i "1s|^#!/bin/.*$|#!/bin/${1}|" ./screencast
+	
+	case "$1" in
+		ash|bash|csh|dash|ksh|posh|sh|tcsh|yash|zsh)
+			:
+			;;
+		*)
+			printf '%s\n' "warning: '${1}' is not a commonly used shell (screencast may not work with it)"
+			;;
+	esac
+	
+	printf '%s\n' "Changed screencast shell to '${1}'"
 else
-    printf '%s\n' "error: no 'screencast' file to process, please run make first"
-    exit 1
+	printf '%s\n' "error: no 'screencast' file to process, please run make first"
+	exit 1
 fi
