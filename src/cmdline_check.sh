@@ -206,7 +206,7 @@ check_cmd_line() {
 			fi
 		fi
 		
-		current_time="$(date +%Y-%m-%d_%H.%M.%S)" # get current time for placing on filename
+		current_time="$(date '+%Y-%m-%d_%H.%M.%S')" # get current time for placing on filename
 		
 		# set the output filename
 		if [ "$streaming" = 'true' ]

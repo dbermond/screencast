@@ -85,7 +85,7 @@ show_header() {
 	fi
 	
 	cat <<- __EOF__
-	screencast ${screencast_version} - Copyright (c) 2015-$(date +%Y) Daniel Bermond
+	screencast ${screencast_version} - Copyright (c) 2015-$(date '+%Y') Daniel Bermond
 	Command line interface to record a X11 desktop
 	${screencast_website}
 __EOF__
